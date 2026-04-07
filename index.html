@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#fce8f3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SheGuard">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>SheGuard — Women's Safety</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- ══════════════════════════════
+     AUTH
+══════════════════════════════ -->
+<div id="authScreen" class="screen active">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="auth-wrap">
+
+    <div class="auth-logo">
+      <div class="logo-shield"><span>SG</span></div>
+      <h1 class="brand-name">SheGuard</h1>
+      <p class="brand-tag">Your personal safety companion 💕</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin"  onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab"        id="tabReg"    onclick="switchTab('register')">Create Account</button>
+      </div>
+
+      <!-- Login -->
+      <div id="loginForm" class="auth-form">
+        <div class="field-wrap">
+          <label class="field-lbl">Phone Number</label>
+          <input id="lPhone" type="tel" placeholder="10-digit number e.g. 9876543210" class="sg-input" autocomplete="tel" maxlength="10" inputmode="numeric">
+        </div>
+        <div class="field-wrap">
+          <label class="field-lbl">PIN</label>
+          <input id="lPin" type="password" placeholder="Your PIN (min 4 digits)" maxlength="6" class="sg-input" autocomplete="current-password" inputmode="numeric">
+        </div>
+        <button class="btn-rose" onclick="doLogin()">Sign In ✨</button>
+        <p class="auth-note">New here? Switch to Create Account ↑</p>
+      </div>
+
+      <!-- Register -->
+      <div id="registerForm" class="auth-form" style="display:none">
+        <div class="field-wrap">
+          <label class="field-lbl">Your Name</label>
+          <input id="rName" type="text" placeholder="e.g. Priya Sharma" class="sg-input" autocomplete="name">
+        </div>
+        <div class="field-wrap">
+          <label class="field-lbl">Phone Number</label>
+          <input id="rPhone" type="tel" placeholder="10-digit number e.g. 9876543210" class="sg-input" autocomplete="tel" maxlength="10" inputmode="numeric">
+        </div>
+        <div class="field-wrap">
+          <label class="field-lbl">Create a PIN</label>
+          <input id="rPin" type="password" placeholder="Min 4 digits" maxlength="6" class="sg-input" autocomplete="new-password" inputmode="numeric">
+        </div>
+        <button class="btn-rose" onclick="doRegister()">Create My Account 💕</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     HOME
+══════════════════════════════ -->
+<div id="homeScreen" class="screen">
+  <header class="app-hdr">
+    <div class="hdr-left">
+      <div class="logo-shield sm"><span>SG</span></div>
+      <div>
+        <div class="hdr-name">SheGuard</div>
+        <div class="hdr-greet" id="hdrGreet">Loading…</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="status-pill">
+        <span class="sdot" id="sdot"></span>
+        <span id="statusTxt">Protected</span>
+      </div>
+      <button class="icon-btn" onclick="showScreen('settingsScreen')">⚙</button>
+      <button class="icon-btn exit" onclick="doLogout()">↪</button>
+    </div>
+  </header>
+
+  <section class="sos-section">
+    <div class="sos-rings">
+      <div class="sos-ring"></div><div class="sos-ring r2"></div><div class="sos-ring r1"></div>
+      <button class="sos-circle" onclick="triggerSOS()" aria-label="SOS Emergency Button">
+        <span class="sos-word">SOS</span>
+        <span class="sos-tiny">Tap to alert 💗</span>
+      </button>
+    </div>
+    <p class="sos-caption">Instantly notifies all your emergency contacts</p>
+  </section>
+
+  <div class="feat-grid">
+    <button class="feat-card" onclick="showScreen('voiceScreen')">
+      <div class="feat-emoji">🎤</div>
+      <div class="feat-name">Voice SOS</div>
+      <div class="feat-sub">Hands-free alert</div>
+    </button>
+    <button class="feat-card" onclick="startFakeCall()">
+      <div class="feat-emoji">📞</div>
+      <div class="feat-name">Fake Call</div>
+      <div class="feat-sub">Exit danger fast</div>
+    </button>
+    <button class="feat-card" onclick="showScreen('walkScreen')">
+      <div class="feat-emoji">🚶‍♀️</div>
+      <div class="feat-name">Safe Journey</div>
+      <div class="feat-sub">Auto-SOS timer</div>
+    </button>
+    <button class="feat-card" onclick="showScreen('mapScreen');initMap()">
+      <div class="feat-emoji">🗺</div>
+      <div class="feat-name">Live Map</div>
+      <div class="feat-sub">GPS safe route</div>
+    </button>
+    <button class="feat-card police-card" onclick="showPoliceAlert()" style="grid-column:1/-1">
+      <div class="feat-emoji">🚔</div>
+      <div class="feat-name">Alert Police &amp; Helplines</div>
+      <div class="feat-sub">Instant call — Police · Women Helpline · Ambulance</div>
+    </button>
+  </div>
+
+  <div class="contacts-card">
+    <div class="contacts-hdr">
+      <span class="contacts-title">💗 Emergency Contacts</span>
+      <button class="btn-outline sm" onclick="toggleAddForm()">+ Add</button>
+    </div>
+    <div id="addForm" class="add-form" style="display:none">
+      <input id="cName" type="text"  placeholder="Full name" class="sg-input sm">
+      <select id="cRel" class="sg-input sm">
+        <option value="Family">👨‍👩‍👧 Family</option>
+        <option value="Friend">👫 Friend</option>
+        <option value="Partner">❤️ Partner</option>
+        <option value="Other">👤 Other</option>
+      </select>
+      <input id="cNum"  type="tel"   placeholder="10-digit WhatsApp number" class="sg-input sm" maxlength="10" inputmode="numeric">
+      <button class="btn-rose sm" onclick="addContact()">Save Contact 💕</button>
+    </div>
+    <div id="contactList"></div>
+  </div>
+  <div style="height:2rem"></div>
+</div>
+
+
+<!-- ══════════════════════════════
+     SOS OVERLAY
+══════════════════════════════ -->
+<div id="sosOverlay" class="overlay" style="display:none">
+  <div class="sos-box">
+    <div class="sos-box-icon">🚨</div>
+    <h2 class="sos-box-title">SOS Active</h2>
+    <p class="sos-box-desc">Alerting your emergency contacts right now.<br>You are not alone 💗</p>
+    <div id="waLinks" class="wa-list"></div>
+    <button class="btn-ghost-cancel" onclick="cancelSOS()">✓ I'm Safe — Cancel SOS</button>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     VOICE SOS
+══════════════════════════════ -->
+<div id="voiceScreen" class="screen">
+  <div class="sub-hdr">
+    <button class="back-btn" onclick="stopVoiceBack()">← Back</button>
+    <h2 class="sub-title">Voice SOS 🎤</h2>
+  </div>
+  <div class="voice-body">
+    <div class="mic-bubble" id="micBubble">🎙</div>
+    <p class="voice-status" id="voiceStatus">Tap the button below to start</p>
+    <p class="voice-word-line">Trigger word: <strong id="triggerDisp">help</strong></p>
+    <button class="btn-rose auto" id="voiceBtn" onclick="toggleVoice()">Start Listening</button>
+    <div class="voice-hint">Say your trigger word clearly — SOS activates automatically 💗</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     SAFE WALK
+══════════════════════════════ -->
+<div id="walkScreen" class="screen">
+  <div class="sub-hdr">
+    <button class="back-btn" onclick="cancelWalkBack()">← Back</button>
+    <h2 class="sub-title">Safe Journey 🚶‍♀️</h2>
+  </div>
+  <div id="walkSetup" style="display:flex;flex-direction:column;gap:.75rem;padding:1.2rem 0">
+    <div class="info-banner">🔔 If you don't confirm arrival, SOS fires automatically after your time <strong>+ 30 minutes</strong>.</div>
+    <div class="field-wrap">
+      <label class="field-lbl">How long is your journey?</label>
+      <input type="number" id="walkMins" placeholder="Minutes (e.g. 20)" class="sg-input" min="1" max="240">
+    </div>
+    <div class="field-wrap">
+      <label class="field-lbl">Destination (optional)</label>
+      <input type="text" id="walkDest" placeholder="e.g. Phoenix Mall, Navi Mumbai" class="sg-input">
+    </div>
+    <button class="btn-rose" onclick="startWalk()">Start Monitoring 💗</button>
+  </div>
+  <div id="walkActive" style="display:none">
+    <div class="walk-card">
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 140 140">
+          <circle class="ring-track" cx="70" cy="70" r="58"/>
+          <circle class="ring-fill" id="ringFill" cx="70" cy="70" r="58"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-time" id="ringTime">--:--</div>
+          <div class="ring-lbl">remaining</div>
+        </div>
+      </div>
+      <div class="walk-dest-txt" id="walkDestTxt"></div>
+      <div class="walk-mini-map" id="walkMiniMap"></div>
+      <div class="walk-btns">
+        <button class="btn-green" onclick="confirmArrival()">✓ I Arrived Safely!</button>
+        <button class="btn-outline danger sm" style="width:100%;margin-top:.2rem" onclick="cancelWalk()">Cancel Monitoring</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     LIVE MAP
+══════════════════════════════ -->
+<div id="mapScreen" class="screen">
+  <div class="map-topbar">
+    <button class="back-btn" onclick="showScreen('homeScreen')">←</button>
+    <input id="mapQuery" type="text" placeholder="Where to? Search destination…" class="map-input" onkeydown="if(event.key==='Enter')searchRoute()">
+    <button class="btn-rose sm" onclick="searchRoute()">Go</button>
+  </div>
+  <div class="map-container">
+    <div id="mapDiv"></div>
+    <button class="map-locate" onclick="goToMyLoc()" title="My location">📍</button>
+  </div>
+  <div class="map-bottom">
+    <div class="map-handle"></div>
+    <div id="mapInfo" class="map-hint-txt">Search a destination to see your walking route 🗺</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     FAKE CALL
+══════════════════════════════ -->
+<div id="callOverlay" class="overlay" style="display:none">
+  <div class="call-card">
+    <div class="call-avatar" id="callAvatar">👩</div>
+    <div class="call-name"   id="callName">Mom</div>
+    <div class="call-status" id="callStatus">Incoming Call…</div>
+    <div class="call-timer"  id="callTimer"></div>
+    <div class="call-btns">
+      <button class="call-btn red"   onclick="endCall()">✕</button>
+      <button class="call-btn green" id="ansBtn" onclick="answerCall()">✓</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     SETTINGS
+══════════════════════════════ -->
+<div id="settingsScreen" class="screen">
+  <div class="sub-hdr">
+    <button class="back-btn" onclick="showScreen('homeScreen')">← Back</button>
+    <h2 class="sub-title">Settings ⚙</h2>
+  </div>
+  <div class="settings-body">
+
+    <div class="setting-card">
+      <div class="setting-title">🔑 Voice Trigger Word</div>
+      <div class="row-flex">
+        <input id="triggerInput" type="text" placeholder="e.g. help, danger, rescue" class="sg-input sm" style="flex:1">
+        <button class="btn-rose sm" onclick="saveTrigger()">Save</button>
+      </div>
+      <p class="setting-note">Current: <strong id="triggerCurrent">help</strong></p>
+    </div>
+
+    <div class="setting-card">
+      <div class="setting-title">📞 Fake Call Caller</div>
+      <div class="chips-row" id="callerChips">
+        <button class="chip active" data-name="Mom"         onclick="pickCaller(this)">👩 Mom</button>
+        <button class="chip"        data-name="Dad"         onclick="pickCaller(this)">👨 Dad</button>
+        <button class="chip"        data-name="Best Friend" onclick="pickCaller(this)">👫 Best Friend</button>
+        <button class="chip"        data-name="Police"      onclick="pickCaller(this)">👮 Police</button>
+      </div>
+      <div class="row-flex" style="margin-top:.5rem">
+        <input id="customCaller" type="text" placeholder="Custom name…" class="sg-input sm" style="flex:1">
+        <button class="btn-outline sm" onclick="setCustomCaller()">Use</button>
+      </div>
+    </div>
+
+    <div class="setting-card">
+      <div class="setting-title">🚨 SOS History</div>
+      <button class="btn-outline sm" onclick="loadHistory()">Load History</button>
+      <div id="historyList" style="margin-top:.6rem;display:flex;flex-direction:column;gap:.38rem"></div>
+    </div>
+
+    <div class="setting-card">
+      <div class="setting-title">👤 Account</div>
+      <button class="btn-outline danger sm" onclick="doLogout()">Sign Out</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     POLICE & HELPLINE ALERT
+══════════════════════════════ -->
+<div id="policeOverlay" class="overlay" style="display:none">
+  <div class="police-box">
+    <div class="police-hdr">
+      <span>🚔 Emergency Helplines</span>
+      <button class="police-close" onclick="hidePoliceAlert()">✕</button>
+    </div>
+    <p class="police-sub">Tap any number to call directly</p>
+
+    <a class="police-item police-red" href="tel:100">
+      <div class="police-icon">👮</div>
+      <div class="police-info">
+        <div class="police-name">Police</div>
+        <div class="police-num">100</div>
+      </div>
+      <div class="police-call">📞 Call</div>
+    </a>
+
+    <a class="police-item police-pink" href="tel:1091">
+      <div class="police-icon">👩</div>
+      <div class="police-info">
+        <div class="police-name">Women Helpline</div>
+        <div class="police-num">1091</div>
+      </div>
+      <div class="police-call">📞 Call</div>
+    </a>
+
+    <a class="police-item police-pink" href="tel:181">
+      <div class="police-icon">🛡</div>
+      <div class="police-info">
+        <div class="police-name">Women Helpline (Domestic Abuse)</div>
+        <div class="police-num">181</div>
+      </div>
+      <div class="police-call">📞 Call</div>
+    </a>
+
+    <a class="police-item police-orange" href="tel:112">
+      <div class="police-icon">🆘</div>
+      <div class="police-info">
+        <div class="police-name">National Emergency</div>
+        <div class="police-num">112</div>
+      </div>
+      <div class="police-call">📞 Call</div>
+    </a>
+
+    <a class="police-item police-blue" href="tel:102">
+      <div class="police-icon">🚑</div>
+      <div class="police-info">
+        <div class="police-name">Ambulance</div>
+        <div class="police-num">102</div>
+      </div>
+      <div class="police-call">📞 Call</div>
+    </a>
+
+    <a class="police-item police-purple" href="tel:1098">
+      <div class="police-icon">👧</div>
+      <div class="police-info">
+        <div class="police-name">Childline</div>
+        <div class="police-num">1098</div>
+      </div>
+      <div class="police-call">📞 Call</div>
+    </a>
+
+    <button class="btn-ghost-cancel" style="margin-top:.5rem" onclick="hidePoliceAlert()">Close</button>
+  </div>
+</div>
+
+<audio id="ringtone" src="/ringtone.mp3" loop></audio>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/script.js"></script>
+</body>
+</html>
